@@ -5,6 +5,7 @@
 - **Fecha:** 2026-12-02
 - **Estado:** borrador para aprobación
 - **Repo:** `KevOrtega/twinder`
+- **Fuente de verdad:** este documento, en el repo. Notion (página "Twinder") funciona como portada con un resumen y un link acá, y no se edita la especificación allá.
 
 ---
 
@@ -88,6 +89,16 @@ Ver también §12, "Para más adelante".
   - `packages/shared`: tipos y DTOs compartidos entre web y api, y el catálogo de chicanas.
 - **Tests:** Vitest.
 - **Infra:** Railway: servicio `api`, servicio `web`, Postgres y un bucket S3-compatible para fotos.
+- **Postgres con pgvector:** se usa desde el inicio una imagen de Postgres que incluye la extensión pgvector, para no migrar la base cuando lleguen los embeddings (§12). En la v1 **no** se crean columnas `vector` ni lógica de embeddings.
+
+### Por qué Drizzle
+
+- La consulta central (armado del mazo) es SQL complejo: filtros de distancia, edad, género en dos direcciones, bloqueos y swipes previos, y orden por elo y actividad. Drizzle se escribe casi como SQL y mantiene los tipos.
+- Soporta columnas `vector` de pgvector de forma nativa, para cuando lleguen los embeddings.
+- Alternativas descartadas:
+  - **Prisma:** mejor experiencia en lo básico, pero obliga a usar SQL crudo sin tipos en consultas como el mazo y no soporta pgvector de forma nativa.
+  - **TypeORM:** es el más integrado con NestJS, pero está estancado y tiene bugs conocidos.
+- No tiene módulo oficial de NestJS: se integra con un provider propio.
 - **Servicios externos:** a elección del builder (§14):
   - comparación facial para la selfie
   - moderación automática de imágenes
@@ -343,7 +354,7 @@ Fuera de la v1: los embeddings tipo TinVec (ver §12).
 - **Chicanas posteriores al match:** dejar en visto, "hola" seco, matches sin conversación. Requiere el chat propio.
 - **Twinder Blue:** parodia de X Premium. Pagás y te sale una tilde con el cartel "pagó para que lo quieran". Es chiste y fuente de ingresos.
 - **App móvil nativa** (React Native, reutilizando `packages/shared`). La API ya queda separada para esto.
-- **Embeddings de comportamiento** (tipo TinVec) para el orden del mazo.
+- **Embeddings de comportamiento** (tipo TinVec) para el orden del mazo, guardados con pgvector (la extensión ya está disponible desde la v1).
 - **Usar más endpoints de la API de X** (intereses, follows en común), si el costo lo justifica.
 - **Internacionalización** y otras jergas.
 
