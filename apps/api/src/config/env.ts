@@ -1,0 +1,39 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3000),
+  DATABASE_URL: z.string().min(1),
+  SESSION_SECRET: z.string().min(32),
+  WEB_ORIGIN: z.url(),
+  X_CLIENT_ID: z.string().min(1),
+  X_CLIENT_SECRET: z.string().min(1),
+  ADMIN_X_USER_IDS: z
+    .string()
+    .default('')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean),
+    ),
+  S3_ENDPOINT: z.url(),
+  S3_REGION: z.string().min(1),
+  S3_BUCKET: z.string().min(1),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(1),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Token used to inject the validated Env. */
+export const ENV = Symbol('ENV');
+
+export function loadEnv(source: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    const vars = [...new Set(result.error.issues.map((i) => i.path.join('.')))];
+    throw new Error(`Invalid or missing environment variables: ${vars.join(', ')}`);
+  }
+  return result.data;
+}
