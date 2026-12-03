@@ -59,3 +59,9 @@ describe('CITIES', () => {
     expect(new Set(CITIES.map((c) => c.id)).size).toBe(24);
   });
 });
+
+describe('profileUpdateSchema strictness', () => {
+  it('rejects unknown fields such as elo', () => {
+    expect(profileUpdateSchema.safeParse({ elo: 3000 }).success).toBe(false);
+  });
+});

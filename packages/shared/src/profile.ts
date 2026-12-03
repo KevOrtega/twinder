@@ -48,6 +48,7 @@ export const profileUpdateSchema = z
     location: locationSchema,
   })
   .partial()
+  .strict()
   .refine((p) => p.ageMin === undefined || p.ageMax === undefined || p.ageMin <= p.ageMax, {
     message: 'La edad mínima no puede ser mayor que la máxima',
     path: ['ageMin'],

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, eq } from 'drizzle-orm';
-import type { MeResponse } from '@twinder/shared';
+import { findCity, nearestCity, roundCoord, type MeResponse, type ProfileUpdate } from '@twinder/shared';
 import type { XProfile } from '../auth/x-oauth.client';
 import { ENV, Env } from '../config/env';
 import { DB, Database } from '../db/db';
@@ -23,6 +23,25 @@ export class UsersService {
       .onConflictDoUpdate({ target: users.xUserId, set: { ...fromX, role, lastActiveAt: new Date() } })
       .returning();
     return user;
+  }
+
+  async updateProfile(user: User, update: ProfileUpdate): Promise<MeResponse> {
+    const { location, ...fields } = update;
+    const [updated] = await this.db
+      .update(users)
+      .set({ ...fields, ...(location ? resolveLocation(location) : {}) })
+      .where(eq(users.id, user.id))
+      .returning();
+    return this.getMe(updated);
+  }
+
+  async setEloVisibility(user: User, isPublic: boolean): Promise<MeResponse> {
+    const [updated] = await this.db
+      .update(users)
+      .set({ eloPublic: isPublic })
+      .where(eq(users.id, user.id))
+      .returning();
+    return this.getMe(updated);
   }
 
   async getMe(user: User): Promise<MeResponse> {
@@ -59,4 +78,15 @@ export function toMeResponse(user: User, mePhotos: MeResponse['photos'], approve
       user.city !== null &&
       approvedPhotos > 0,
   };
+}
+
+/** Stores only rounded coordinates (~1 km) plus a city name. */
+function resolveLocation(location: NonNullable<ProfileUpdate['location']>) {
+  if ('cityId' in location) {
+    const city = findCity(location.cityId)!;
+    return { lat: city.lat, lng: city.lng, city: city.name };
+  }
+  const lat = roundCoord(location.lat);
+  const lng = roundCoord(location.lng);
+  return { lat, lng, city: nearestCity(lat, lng).name };
 }
