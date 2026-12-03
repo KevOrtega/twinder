@@ -1,0 +1,24 @@
+{
+  "name": "twinder",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:shared": "pnpm --filter @twinder/shared build",
+    "dev": "pnpm build:shared && pnpm --parallel --filter @twinder/shared --filter api --filter web dev",
+    "build": "pnpm build:shared && pnpm -r --filter=!@twinder/shared build",
+    "test": "pnpm build:shared && pnpm -r test",
+    "typecheck": "pnpm build:shared && pnpm -r typecheck",
+    "lint": "pnpm -r lint"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
