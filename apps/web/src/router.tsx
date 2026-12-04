@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { Deck } from './game/Deck';
 import { AppLayout } from './layout/AppLayout';
+import { Admin } from './routes/Admin';
 import { Elo } from './routes/Elo';
 import { Landing } from './routes/Landing';
 import { Matches } from './routes/Matches';
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
           { path: '/elo', element: <Elo /> },
           { path: '/perfil', element: <ProfileEdit /> },
           { path: '/verificacion', element: <Verification /> },
+          { path: '/admin', element: <Admin /> },
         ],
       },
     ],
