@@ -41,7 +41,12 @@ export class CandidatesRepo {
   constructor(@Inject(DB) private readonly db: Database) {}
 
   /** Candidates passing every hard filter, in both directions. Ordering is up to rankDeck. */
-  async find(me: User, limit = 200, now = new Date()): Promise<Candidate[]> {
+  async find(
+    me: User,
+    limit = 200,
+    now = new Date(),
+    opts: { onlyId?: string; includeSwiped?: boolean } = {},
+  ): Promise<Candidate[]> {
     const myAge = ageOn(me.birthdate!, now);
     const { from, to } = birthdateRange(me.ageMin, me.ageMax, now);
     const distance = sql<number>`(2 * 6371 * asin(sqrt(
@@ -65,7 +70,10 @@ export class CandidatesRepo {
           lte(users.ageMin, myAge),
           gte(users.ageMax, myAge),
           sql`${distance} <= least(${me.maxDistanceKm}, ${users.maxDistanceKm})`,
-          sql`not exists (select 1 from ${swipes} where ${swipes.swiperId} = ${me.id} and ${swipes.swipedId} = ${users.id})`,
+          opts.onlyId ? eq(users.id, opts.onlyId) : undefined,
+          opts.includeSwiped
+            ? undefined
+            : sql`not exists (select 1 from ${swipes} where ${swipes.swiperId} = ${me.id} and ${swipes.swipedId} = ${users.id})`,
         ),
       )
       .orderBy(sql`abs(${users.elo} - ${me.elo})`)
@@ -78,6 +86,11 @@ export class CandidatesRepo {
       likedMe: Boolean(r.likedMe),
       penalized: isSelectivityPenalized(recent.get(r.user.id) ?? []),
     }));
+  }
+
+  /** Whether `targetId` passes every hard filter for `me` (already swiped or not). */
+  async isCompatible(me: User, targetId: string): Promise<boolean> {
+    return (await this.find(me, 1, new Date(), { onlyId: targetId, includeSwiped: true })).length > 0;
   }
 
   /** Last SELECTIVITY.window swipe directions of each user, newest first. */

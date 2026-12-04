@@ -11,7 +11,6 @@ import {
 import { DB, Database } from '../db/db';
 import { Match, matches, photos, swipes, User, users } from '../db/schema';
 import { STORAGE, StorageService } from '../photos/storage.service';
-import { isProfileComplete } from '../users/users.service';
 import { CandidatesRepo } from './candidates.repo';
 import { EloService } from './elo.service';
 import { ProfileGate } from './profile';
@@ -70,13 +69,11 @@ export class SwipeService {
     };
   }
 
-  /** Someone you can swipe: exists, isn't you, active and with a complete profile. */
+  /** Someone you can swipe: someone who could show up in your deck (every hard filter, both ways). */
   private async findPlayable(me: User, targetId: string): Promise<User> {
     const notFound = () => new NotFoundException({ error: 'not_found' });
-    if (targetId === me.id) throw notFound();
+    if (targetId === me.id || !(await this.candidates.isCompatible(me, targetId))) throw notFound();
     const [target] = await this.db.select().from(users).where(eq(users.id, targetId));
-    if (!target || target.status !== 'active') throw notFound();
-    if (!isProfileComplete(target, await this.gate.approvedPhotos(target.id))) throw notFound();
     return target;
   }
 
