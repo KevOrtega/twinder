@@ -10,7 +10,7 @@
     "strictPropertyInitialization": false,
     "sourceMap": true,
     "lib": ["ES2022"],
-    "types": ["node"]
+    "types": ["node", "multer"]
   },
   "include": ["src", "test", "vitest.config.ts", "drizzle.config.ts"]
 }
