@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq } from 'drizzle-orm';
 import { findCity, nearestCity, roundCoord, type MeResponse, type ProfileUpdate } from '@twinder/shared';
 import type { XProfile } from '../auth/x-oauth.client';
@@ -29,6 +29,12 @@ export class UsersService {
 
   async updateProfile(user: User, update: ProfileUpdate): Promise<MeResponse> {
     const { location, ...fields } = update;
+    if ((fields.ageMin ?? user.ageMin) > (fields.ageMax ?? user.ageMax)) {
+      throw new BadRequestException({
+        error: 'validation',
+        issues: [{ path: ['ageMin'], message: 'La edad mínima no puede ser mayor que la máxima' }],
+      });
+    }
     const [updated] = await this.db
       .update(users)
       .set({ ...fields, ...(location ? resolveLocation(location) : {}) })
