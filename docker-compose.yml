@@ -10,5 +10,12 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
+  s3:
+    image: adobe/s3mock
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: twinder
+    ports:
+      - "9000:9090"
+
 volumes:
   db-data:
