@@ -95,6 +95,16 @@ describe('POST /api/swipes', () => {
     expect(roasts[20]).toBeNull();
   });
 
+  it('answers 404 for someone outside my deck filters without touching their elo', async () => {
+    const notIntoMen = await seedUser(ta.t.db, { ...woman, interestedIn: ['woman'] });
+    const far = await seedUser(ta.t.db, { ...woman, lat: -31.42, lng: -64.18, city: 'Córdoba' });
+    for (const t of [notIntoMen, far]) {
+      const res = await swipe(t.id, 'like');
+      expect(res.status).toBe(404);
+      expect(await eloOf(t.id)).toBe(1000);
+    }
+  });
+
   it('rejects an invalid body', async () => {
     const ana = await seedUser(ta.t.db, woman);
     expect((await swipe(ana.id, 'superlike')).status).toBe(400);
