@@ -1,4 +1,4 @@
-import { Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { useMe } from '../api/me';
 
 export function Landing() {
@@ -26,6 +26,17 @@ export function Landing() {
       >
         Entrar con X
       </a>
+      <p className="text-xs text-neutral-500">
+        Al entrar aceptás los{' '}
+        <Link to="/terminos" className="underline">
+          términos
+        </Link>{' '}
+        y la{' '}
+        <Link to="/privacidad" className="underline">
+          política de privacidad
+        </Link>
+        .
+      </p>
     </main>
   );
 }
