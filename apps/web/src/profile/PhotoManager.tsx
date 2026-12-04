@@ -69,6 +69,14 @@ export function PhotoManager({ me }: { me: MeResponse }) {
               {photo ? (
                 <>
                   <img src={photo.url} alt={`Foto ${i + 1}`} className="h-full w-full object-cover" />
+                  {photo.verified && (
+                    <span
+                      aria-label={`Foto ${i + 1} verificada`}
+                      className="absolute top-1 right-1 rounded-full bg-brand-blue px-1.5 text-xs font-bold text-white"
+                    >
+                      ✓
+                    </span>
+                  )}
                   <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/50 p-1 text-white">
                     <button type="button" aria-label={`Mover foto ${i + 1} antes`} disabled={busy || i === 0} onClick={() => move(i, -1)}>
                       ←

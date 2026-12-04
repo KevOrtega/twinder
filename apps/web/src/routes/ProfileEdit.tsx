@@ -43,7 +43,14 @@ export function ProfileEdit() {
     <div className="flex flex-col gap-8 py-4">
       <h1 className="text-2xl font-black">Tu perfil</h1>
       {me.verified ? (
-        <p className="font-semibold text-brand-blue">✓ Verificado</p>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <p className="font-semibold text-brand-blue">✓ Verificado</p>
+          {me.photos.some((p) => !p.verified) && (
+            <Link to="/verificacion" className="text-sm font-semibold text-brand-blue underline">
+              Verificar mis fotos nuevas
+            </Link>
+          )}
+        </div>
       ) : (
         <Link to="/verificacion" className="font-semibold text-brand-blue underline">
           Verificarme con una selfie

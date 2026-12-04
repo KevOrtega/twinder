@@ -150,12 +150,13 @@ Ver también §12, "Para más adelante".
 
 1. Consentimiento explícito (dato biométrico).
 2. Selfie con la cámara del navegador.
-3. Se compara con las fotos del perfil a través del servicio externo.
-4. Resultado:
-   - Si coincide: tilde de verificado.
-   - Si no coincide: aviso, y se puede reintentar con un límite de intentos.
-   - En los dos casos, **la selfie se borra**.
-5. Si el usuario cambia sus fotos, la tilde se pierde y hay que volver a verificar.
+3. Se compara, a través del servicio externo, con **cada** foto aprobada que todavía no esté verificada.
+4. Resultado, **por foto**:
+   - Cada foto que coincide gana su propia tilde.
+   - El perfil tiene el check de verificado mientras tenga **al menos una foto verificada**. Así no se exige que todas las fotos muestren la cara, y quien mira el perfil sabe cuáles son reales.
+   - Si ninguna coincide: aviso, y se puede reintentar con un límite de intentos.
+   - En todos los casos, **la selfie se borra**.
+5. Una foto nueva entra sin tilde y se puede verificar con otro intento. Borrar una foto, o que moderación la oculte, saca el check del perfil solo si era la última verificada.
 
 ### 6.6 Compartir en X
 

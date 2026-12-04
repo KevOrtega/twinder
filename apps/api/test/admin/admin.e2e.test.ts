@@ -66,12 +66,24 @@ describe('admin moderation', () => {
     expect(report).toMatchObject({ status: 'actioned', resolvedBy: expect.any(String) });
   });
 
-  it('drops the verification of someone whose photo gets hidden', async () => {
+  it('drops the check of someone whose only verified photo gets hidden', async () => {
     await ta.t.db.update(users).set({ verifiedAt: new Date() }).where(eq(users.id, anaUser.id));
     const [photo] = await ta.t.db.select().from(photos).where(eq(photos.userId, anaUser.id));
+    await ta.t.db.update(photos).set({ verifiedAt: new Date() }).where(eq(photos.id, photo.id));
     await admin.post(`/api/admin/reports/${reportId}/resolve`).send({ action: 'hide_photo', photoId: photo.id });
     const [after] = await ta.t.db.select().from(users).where(eq(users.id, anaUser.id));
     expect(after.verifiedAt).toBeNull();
+  });
+
+  it('keeps the check when another verified photo remains', async () => {
+    await ta.t.db.update(users).set({ verifiedAt: new Date() }).where(eq(users.id, anaUser.id));
+    const [photo] = await ta.t.db.select().from(photos).where(eq(photos.userId, anaUser.id));
+    await ta.t.db
+      .insert(photos)
+      .values({ userId: anaUser.id, storageKey: 'photos/x/2.webp', position: 2, moderationStatus: 'approved', verifiedAt: new Date() });
+    await admin.post(`/api/admin/reports/${reportId}/resolve`).send({ action: 'hide_photo', photoId: photo.id });
+    const [after] = await ta.t.db.select().from(users).where(eq(users.id, anaUser.id));
+    expect(after.verifiedAt).not.toBeNull();
   });
 
   it('suspends a user and kills their existing session', async () => {

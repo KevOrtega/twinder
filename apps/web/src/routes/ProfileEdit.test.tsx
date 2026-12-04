@@ -29,3 +29,14 @@ test('tells the user when the elo visibility could not be saved', async () => {
   expect(await screen.findByText('No pudimos cambiar la visibilidad. Probá de nuevo.')).toBeInTheDocument();
   expect(screen.getByLabelText('Hacer público mi elo')).not.toBeChecked();
 });
+
+test('offers to verify new photos when some are still without a tick', () => {
+  const photos = [
+    { id: 'p1', url: 'https://img/1.webp', position: 1, verified: true },
+    { id: 'p2', url: 'https://img/2.webp', position: 2, verified: false },
+  ];
+  vi.mocked(useMe).mockReturnValue({ data: aMe({ verified: true, photos }), isPending: false } as ReturnType<typeof useMe>);
+  renderWithProviders(<ProfileEdit />);
+  expect(screen.getByText('✓ Verificado')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Verificar mis fotos nuevas' })).toHaveAttribute('href', '/verificacion');
+});

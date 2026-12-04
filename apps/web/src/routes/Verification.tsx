@@ -7,7 +7,10 @@ import { verify, type VerificationResult } from '../api/profile';
 import { SelfieCapture } from '../verification/SelfieCapture';
 
 function resultText(r: VerificationResult): string {
-  if (r.result === 'match') return 'Listo, tenés la tilde. Catfish descartado.';
+  if (r.result === 'match') {
+    const n = r.verifiedPhotoIds.length;
+    return `Listo: verificamos ${n} ${n === 1 ? 'foto' : 'fotos'}. Catfish descartado.`;
+  }
   if (r.result === 'no_face') return 'No encontramos una cara. Más luz, menos filtro.';
   return `No te pareciste a tus fotos. Te quedan ${r.attemptsLeft} intentos.`;
 }
@@ -17,6 +20,7 @@ function errorText(err: unknown): string {
     if (err.status === 429) return 'Llegaste al límite de intentos. Probá mañana.';
     if (err.status === 503) return 'La verificación no está disponible todavía.';
     if (err.code === 'no_photos') return 'Primero subí al menos una foto a tu perfil.';
+    if (err.code === 'nothing_to_verify') return 'Todas tus fotos ya tienen la tilde.';
   }
   return 'Algo falló. Probá de nuevo.';
 }
@@ -35,7 +39,7 @@ export function Verification() {
     try {
       const res = await verify(selfie);
       setMessage(resultText(res));
-      if (res.verified) await qc.invalidateQueries({ queryKey: ME_KEY });
+      if (res.verifiedPhotoIds.length > 0) await qc.invalidateQueries({ queryKey: ME_KEY });
     } catch (err) {
       setMessage(errorText(err));
     } finally {
@@ -48,7 +52,8 @@ export function Verification() {
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-black">Verificate</h1>
       <p className="text-neutral-700">
-        Sacate una selfie y la comparamos con tus fotos. Si sos vos, te ganás la tilde. Si no, bueno, ya sabemos.
+        Sacate una selfie y la comparamos con cada una de tus fotos. Cada foto en la que seas vos se gana su tilde, y
+        con una alcanza para que tu perfil tenga el check. Si no, bueno, ya sabemos.
       </p>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />

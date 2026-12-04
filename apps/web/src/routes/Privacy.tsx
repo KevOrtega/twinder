@@ -31,7 +31,7 @@ export function Privacy() {
         sensible, así que solo la usamos si das tu consentimiento explícito. La comparamos con tus fotos de perfil a
         través de AWS Rekognition (Amazon Web Services) y la selfie <strong>se borra</strong> apenas termina la
         comparación: no la guardamos en ningún lado. Solo queda registrado el resultado (coincide, no coincide o no se
-        encontró una cara) y la fecha del intento.
+        encontró una cara), la fecha del intento y qué fotos de tu perfil coincidieron.
       </p>
 
       <h2>Moderación</h2>
@@ -43,7 +43,7 @@ export function Privacy() {
 
       <h2>Qué ven los demás</h2>
       <ul>
-        <li>En tu carta: nombre, edad, distancia aproximada, fotos, bio, la tilde si estás verificado y tu elo solo si lo hiciste público.</li>
+        <li>En tu carta: nombre, edad, distancia aproximada, fotos, bio, la tilde en cada foto verificada y tu elo solo si lo hiciste público.</li>
         <li>Tu @ de X aparece recién cuando hay match.</li>
         <li>
           Tu historial de elo es anónimo: muestra el elo de quien te swipeó, nunca su identidad. Y nadie ve a quién

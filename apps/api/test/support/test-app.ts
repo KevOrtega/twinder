@@ -22,8 +22,8 @@ export interface TestApp {
   moderation: { result: 'approved' | 'rejected' };
   /** Responses for outgoing fetches (X profile image downloads), by URL. */
   remote: Map<string, Buffer>;
-  /** Scriptable face comparison: set `result`, read `calls`. */
-  faces: { result: FaceResult; calls: number };
+  /** Scriptable face comparison: `queue` answers first (one per call), then `result`. Read `calls`. */
+  faces: { result: FaceResult; queue: FaceResult[]; calls: number };
   close(): Promise<void>;
 }
 
@@ -42,11 +42,11 @@ export async function createTestApp(
   const moderation = { result: 'approved' as 'approved' | 'rejected' };
   const moderationService: ModerationService = { review: async () => moderation.result };
   const remote = new Map<string, Buffer>();
-  const faces = { result: 'match' as FaceResult, calls: 0 };
+  const faces = { result: 'match' as FaceResult, queue: [] as FaceResult[], calls: 0 };
   const fakeComparer: FaceComparer = {
     compare: async () => {
       faces.calls += 1;
-      return faces.result;
+      return faces.queue.shift() ?? faces.result;
     },
   };
   const fakeFetch = (async (url: string | URL) => {

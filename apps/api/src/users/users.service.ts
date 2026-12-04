@@ -59,7 +59,12 @@ export class UsersService {
       .where(and(eq(photos.userId, user.id), eq(photos.moderationStatus, 'approved')))
       .orderBy(asc(photos.position));
     const mePhotos = await Promise.all(
-      rows.map(async (p) => ({ id: p.id, position: p.position, url: await this.storage.signedUrl(p.storageKey) })),
+      rows.map(async (p) => ({
+        id: p.id,
+        position: p.position,
+        url: await this.storage.signedUrl(p.storageKey),
+        verified: p.verifiedAt !== null,
+      })),
     );
     return toMeResponse(user, mePhotos, rows.length);
   }

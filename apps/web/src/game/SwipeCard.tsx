@@ -31,13 +31,21 @@ export function SwipeCard({ card, onSwipe }: { card: DeckCard; onSwipe: (d: 'lik
       onPointerCancel={onPointerUp}
     >
       {card.photos[photo] && (
-        <img src={card.photos[photo]} alt="" draggable={false} className="h-full w-full object-cover" />
+        <img src={card.photos[photo].url} alt="" draggable={false} className="h-full w-full object-cover" />
+      )}
+      {card.photos[photo]?.verified && (
+        <span
+          aria-label="Foto verificada"
+          className="absolute top-4 right-3 rounded-full bg-brand-blue px-2 py-0.5 text-xs font-bold text-white"
+        >
+          ✓ foto real
+        </span>
       )}
       {card.photos.length > 1 && (
         <>
           <div className="absolute inset-x-2 top-2 flex gap-1">
             {card.photos.map((p, i) => (
-              <span key={p} className={`h-1 flex-1 rounded-full ${i === photo ? 'bg-white' : 'bg-white/40'}`} />
+              <span key={p.url} className={`h-1 flex-1 rounded-full ${i === photo ? 'bg-white' : 'bg-white/40'}`} />
             ))}
           </div>
           <button

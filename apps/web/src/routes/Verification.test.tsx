@@ -23,17 +23,33 @@ test('keeps the button disabled until the consent is given', async () => {
   expect(screen.getByRole('link', { name: 'política de privacidad' })).toHaveAttribute('href', '/privacidad');
 });
 
-test('celebrates a match', async () => {
-  vi.mocked(verify).mockResolvedValue({ verified: true, result: 'match', attemptsLeft: 4 });
+test('celebrates a match with the number of verified photos', async () => {
+  vi.mocked(verify).mockResolvedValue({ verified: true, result: 'match', attemptsLeft: 4, verifiedPhotoIds: ['a', 'b'] });
   const user = userEvent.setup();
   renderWithProviders(<Verification />);
   await attempt(user);
   expect(verify).toHaveBeenCalledWith(selfie);
-  expect(await screen.findByText('Listo, tenés la tilde. Catfish descartado.')).toBeInTheDocument();
+  expect(await screen.findByText('Listo: verificamos 2 fotos. Catfish descartado.')).toBeInTheDocument();
+});
+
+test('uses the singular for one photo', async () => {
+  vi.mocked(verify).mockResolvedValue({ verified: true, result: 'match', attemptsLeft: 4, verifiedPhotoIds: ['a'] });
+  const user = userEvent.setup();
+  renderWithProviders(<Verification />);
+  await attempt(user);
+  expect(await screen.findByText('Listo: verificamos 1 foto. Catfish descartado.')).toBeInTheDocument();
+});
+
+test('explains that every photo already has its tick', async () => {
+  vi.mocked(verify).mockRejectedValue(new ApiError(409, { error: 'nothing_to_verify' }));
+  const user = userEvent.setup();
+  renderWithProviders(<Verification />);
+  await attempt(user);
+  expect(await screen.findByText('Todas tus fotos ya tienen la tilde.')).toBeInTheDocument();
 });
 
 test('tells the attempts left after a mismatch', async () => {
-  vi.mocked(verify).mockResolvedValue({ verified: false, result: 'no_match', attemptsLeft: 3 });
+  vi.mocked(verify).mockResolvedValue({ verified: false, result: 'no_match', attemptsLeft: 3, verifiedPhotoIds: [] });
   const user = userEvent.setup();
   renderWithProviders(<Verification />);
   await attempt(user);
