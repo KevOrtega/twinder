@@ -1,4 +1,5 @@
 import type { RoastDto } from '@twinder/shared';
+import { ShareButton } from '../share/ShareButton';
 
 export function RoastToast({ roast, onClose }: { roast: RoastDto; onClose: () => void }) {
   return (
@@ -8,13 +9,16 @@ export function RoastToast({ roast, onClose }: { roast: RoastDto; onClose: () =>
     >
       <p className="text-lg font-bold">{roast.text}</p>
       {roast.tip && <p className="mt-1 text-sm text-neutral-300">{roast.tip}</p>}
-      <button
-        type="button"
-        onClick={onClose}
-        className="mt-3 rounded-full bg-brand-pink px-4 py-1.5 text-sm font-semibold"
-      >
-        Ok, me la banco
-      </button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full bg-brand-pink px-4 py-1.5 text-sm font-semibold"
+        >
+          Ok, me la banco
+        </button>
+        {roast.shareable && <ShareButton input={{ kind: 'roast', roastId: roast.id }} />}
+      </div>
     </div>
   );
 }

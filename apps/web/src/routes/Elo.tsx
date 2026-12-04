@@ -3,6 +3,7 @@ import { DECK, ELO, SELECTIVITY } from '@twinder/shared';
 import { fetchElo } from '../api/game';
 import { EloChart } from '../game/EloChart';
 import { eloEventText } from '../game/eloText';
+import { ShareButton } from '../share/ShareButton';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
@@ -22,6 +23,13 @@ export function Elo() {
         <h1 className="text-sm font-semibold tracking-wide text-neutral-500 uppercase">Tu elo</h1>
         <p className="text-6xl font-black">{data.elo}</p>
         <p className="text-sm text-neutral-500">{data.isPublic ? 'Público' : 'Privado: solo lo ves vos'}</p>
+        <div className="mt-2 flex justify-center">
+          <ShareButton
+            input={{ kind: 'elo' }}
+            label="Compartir mi elo en X"
+            className="rounded-full bg-black px-4 py-1.5 text-sm font-semibold text-white"
+          />
+        </div>
         <EloChart values={values} />
       </section>
 
@@ -31,6 +39,11 @@ export function Elo() {
             <div key={r.id} className="rounded-2xl bg-black p-4 text-white">
               <p className="font-bold">{r.text}</p>
               {r.tip && <p className="text-sm text-neutral-300">{r.tip}</p>}
+              {r.shareable && (
+                <div className="mt-2">
+                  <ShareButton input={{ kind: 'roast', roastId: r.id }} />
+                </div>
+              )}
             </div>
           ))}
         </section>
