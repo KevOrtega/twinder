@@ -1,3 +1,4 @@
+import { SkipThrottle } from '@nestjs/throttler';
 import {
   BadRequestException,
   Body,
@@ -18,7 +19,7 @@ import { CurrentUser, SessionGuard } from '../auth/session.guard';
 import { parseBody } from '../common/parse-body';
 import type { User } from '../db/schema';
 import { PhotosService } from './photos.service';
-import { UserThrottlerGuard } from './user-throttler.guard';
+import { UserThrottlerGuard } from '../common/user-throttler.guard';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const orderSchema = z.strictObject({ ids: z.array(z.uuid()).min(1).max(6) });
@@ -31,6 +32,7 @@ export class PhotosController {
   @Post()
   @HttpCode(201)
   @UseGuards(UserThrottlerGuard)
+  @SkipThrottle({ swipes: true })
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES } }))
   upload(@CurrentUser() user: User, @UploadedFile() file?: Express.Multer.File) {
     if (!file) throw new BadRequestException({ error: 'missing_file' });
@@ -40,6 +42,7 @@ export class PhotosController {
   @Post('import-x')
   @HttpCode(201)
   @UseGuards(UserThrottlerGuard)
+  @SkipThrottle({ swipes: true })
   importFromX(@CurrentUser() user: User) {
     return this.photos.importFromX(user);
   }
