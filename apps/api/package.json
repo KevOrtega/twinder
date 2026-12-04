@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src test",
     "db:migrate": "drizzle-kit migrate",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "start:prod": "node dist/migrate.js && node dist/main.js"
   },
   "dependencies": {
     "@aws-sdk/client-rekognition": "^3.1184.0",
