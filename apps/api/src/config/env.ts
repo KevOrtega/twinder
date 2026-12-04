@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+/** Empty values (e.g. `AWS_REGION=` in .env) count as unset. */
+const optionalString = z
+  .string()
+  .optional()
+  .transform((v) => v || undefined);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
@@ -22,6 +28,10 @@ const envSchema = z.object({
   S3_BUCKET: z.string().min(1),
   S3_ACCESS_KEY_ID: z.string().min(1),
   S3_SECRET_ACCESS_KEY: z.string().min(1),
+  // Optional: without them, photo moderation is pass-through and selfie verification is unavailable.
+  AWS_REGION: optionalString,
+  AWS_ACCESS_KEY_ID: optionalString,
+  AWS_SECRET_ACCESS_KEY: optionalString,
 });
 
 export type Env = z.infer<typeof envSchema>;

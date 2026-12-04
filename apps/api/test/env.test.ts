@@ -24,6 +24,11 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...valid, ADMIN_X_USER_IDS: '1, 2' }).ADMIN_X_USER_IDS).toEqual(['1', '2']);
   });
 
+  it('treats empty AWS variables as unset', () => {
+    const env = loadEnv({ ...valid, AWS_REGION: '', AWS_ACCESS_KEY_ID: '', AWS_SECRET_ACCESS_KEY: '' });
+    expect(env.AWS_REGION).toBeUndefined();
+  });
+
   it('treats an empty ADMIN_X_USER_IDS as no admins', () => {
     expect(loadEnv(valid).ADMIN_X_USER_IDS).toEqual([]);
   });
