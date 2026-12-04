@@ -2,10 +2,12 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { DeckCard, DeckResponse } from '@twinder/shared';
 import { fetchDeck, swipe } from '../api/game';
+import { block } from '../api/safety';
 import { renderWithProviders } from '../test/render';
 import { Deck } from './Deck';
 
 vi.mock('../api/game', () => ({ fetchDeck: vi.fn(), swipe: vi.fn() }));
+vi.mock('../api/safety', () => ({ block: vi.fn(), report: vi.fn() }));
 
 function aCard(over: Partial<DeckCard> = {}): DeckCard {
   return {
@@ -59,7 +61,7 @@ test('passes with the left arrow', async () => {
 test('celebrates a match with a link to the X profile', async () => {
   vi.mocked(fetchDeck).mockResolvedValue(deck([aCard()]));
   vi.mocked(swipe).mockResolvedValue({
-    match: { id: 'm1', xUsername: 'ana_x', name: 'Ana', photoUrl: null, createdAt: '2026-12-04T00:00:00Z' },
+    match: { id: 'm1', userId: 'c1', xUsername: 'ana_x', name: 'Ana', photoUrl: null, createdAt: '2026-12-04T00:00:00Z' },
     roast: null,
   });
   const user = userEvent.setup();
@@ -100,4 +102,18 @@ test('puts the card back and explains when the swipe fails', async () => {
   await user.click(screen.getByRole('button', { name: 'Pasar' }));
   expect(await screen.findByText('No pudimos registrar el swipe. Probá de nuevo.')).toBeInTheDocument();
   expect(screen.getByText('Ana, 25')).toBeInTheDocument();
+});
+
+test('blocks from the card and moves on', async () => {
+  vi.mocked(fetchDeck).mockResolvedValueOnce(deck([aCard(), aCard({ id: 'c2', name: 'Bea' })])).mockResolvedValue(deck([]));
+  vi.mocked(block).mockResolvedValue(undefined);
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  const user = userEvent.setup();
+  renderWithProviders(<Deck />);
+  await screen.findByText('Ana, 25');
+  await user.click(screen.getByRole('button', { name: 'Más opciones' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Bloquear' }));
+  expect(block).toHaveBeenCalledWith('c1');
+  expect(await screen.findByText('Bea, 25')).toBeInTheDocument();
+  expect(swipe).not.toHaveBeenCalled();
 });

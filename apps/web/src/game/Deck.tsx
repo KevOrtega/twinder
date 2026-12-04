@@ -1,6 +1,7 @@
 import type { DeckCard, MatchDto, RoastDto } from '@twinder/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchDeck, swipe } from '../api/game';
+import { SafetyMenu } from '../safety/SafetyMenu';
 import { MatchModal } from './MatchModal';
 import { RoastToast } from './RoastToast';
 import { SwipeCard } from './SwipeCard';
@@ -83,6 +84,17 @@ export function Deck() {
       )}
       {top ? (
         <>
+          <div className="flex justify-end">
+            <SafetyMenu
+              key={top.id}
+              targetId={top.id}
+              name={top.name}
+              onDone={() => {
+                seen.current.add(top.id);
+                setCards((prev) => prev.filter((c) => c.id !== top.id));
+              }}
+            />
+          </div>
           <SwipeCard key={top.id} card={top} onSwipe={(d) => void decide(d)} />
           <div className="flex justify-center gap-8">
             <button

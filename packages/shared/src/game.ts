@@ -19,6 +19,8 @@ export interface DeckResponse {
 
 export interface MatchDto {
   id: string;
+  /** The other person's Twinder id (for blocking or reporting). */
+  userId: string;
   xUsername: string;
   name: string;
   photoUrl: string | null;
