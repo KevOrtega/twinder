@@ -1,8 +1,12 @@
-import { useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
+import { useMe } from '../api/me';
 
 export function Landing() {
   const [params] = useSearchParams();
   const loginFailed = params.get('login_error') === '1';
+  const { data: me } = useMe();
+
+  if (me?.profileComplete) return <Navigate to="/app" replace />;
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-4 text-center">

@@ -40,7 +40,7 @@ export function ProfileEdit() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-4 py-8">
+    <div className="flex flex-col gap-8 py-4">
       <h1 className="text-2xl font-black">Tu perfil</h1>
 
       <section className="flex flex-col gap-3">
@@ -85,6 +85,6 @@ export function ProfileEdit() {
       >
         Cerrar sesión
       </button>
-    </main>
+    </div>
   );
 }
