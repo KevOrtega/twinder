@@ -33,3 +33,13 @@ export function isSelectivityPenalized(recentDirections: SwipeDirection[]): bool
     likeRate(recentDirections) > SELECTIVITY.maxLikeRate
   );
 }
+
+/** How the deck is ordered (see rankDeck in the API). Shown to users in "Cómo funciona". */
+export const DECK = {
+  weights: { eloCloseness: 0.5, activity: 0.3, newAccount: 0.2 },
+  /** Elo gap at which closeness reaches 0. */
+  maxEloGap: 400,
+  newAccountDays: 3,
+  /** Every Nth card comes from people who already liked you, when there are any. */
+  mutualInterestEvery: 4,
+} as const;

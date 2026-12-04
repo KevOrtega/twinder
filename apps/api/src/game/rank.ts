@@ -1,11 +1,8 @@
-import { SELECTIVITY } from '@twinder/shared';
+import { DECK, SELECTIVITY } from '@twinder/shared';
 import type { User } from '../db/schema';
 import type { Candidate } from './candidates.repo';
 
 const DAY_MS = 86_400_000;
-export const NEW_ACCOUNT_DAYS = 3;
-/** Every Nth card (1-based) comes from people who already liked you, when there are any. */
-export const MUTUAL_INTEREST_EVERY = 4;
 
 function activity(lastActiveAt: Date, now: Date): number {
   const days = (now.getTime() - lastActiveAt.getTime()) / DAY_MS;
@@ -15,9 +12,13 @@ function activity(lastActiveAt: Date, now: Date): number {
 }
 
 export function deckScore(me: User, c: Candidate, now: Date): number {
-  const eloCloseness = 1 - Math.min(Math.abs(c.user.elo - me.elo), 400) / 400;
-  const isNew = now.getTime() - c.user.createdAt.getTime() < NEW_ACCOUNT_DAYS * DAY_MS ? 1 : 0;
-  const score = 0.5 * eloCloseness + 0.3 * activity(c.user.lastActiveAt, now) + 0.2 * isNew;
+  const { weights, maxEloGap, newAccountDays } = DECK;
+  const eloCloseness = 1 - Math.min(Math.abs(c.user.elo - me.elo), maxEloGap) / maxEloGap;
+  const isNew = now.getTime() - c.user.createdAt.getTime() < newAccountDays * DAY_MS ? 1 : 0;
+  const score =
+    weights.eloCloseness * eloCloseness +
+    weights.activity * activity(c.user.lastActiveAt, now) +
+    weights.newAccount * isNew;
   return c.penalized ? score * SELECTIVITY.visibilityFactor : score;
 }
 
@@ -31,7 +32,7 @@ export function rankDeck(me: User, candidates: Candidate[], now: Date): Candidat
   const rest = sorted.filter((c) => !c.likedMe);
   const out: Candidate[] = [];
   while (liked.length || rest.length) {
-    const slotForLiked = (out.length + 1) % MUTUAL_INTEREST_EVERY === 0;
+    const slotForLiked = (out.length + 1) % DECK.mutualInterestEvery === 0;
     const next = (slotForLiked ? liked.shift() : rest.shift()) ?? liked.shift() ?? rest.shift();
     out.push(next!);
   }
