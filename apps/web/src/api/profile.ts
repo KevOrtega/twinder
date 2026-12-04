@@ -30,3 +30,17 @@ export function reorderPhotos(ids: string[]): Promise<MeResponse> {
 export function logout(): Promise<void> {
   return apiFetch('/api/auth/logout', { method: 'POST' });
 }
+
+export interface VerificationResult {
+  verified: boolean;
+  result: 'match' | 'no_match' | 'no_face';
+  attemptsLeft: number;
+}
+
+/** Sends the selfie with explicit consent. The API never stores it. */
+export function verify(selfie: Blob): Promise<VerificationResult> {
+  const form = new FormData();
+  form.append('consent', 'true');
+  form.append('selfie', selfie, 'selfie.jpg');
+  return apiFetch('/api/me/verification', { method: 'POST', body: form });
+}

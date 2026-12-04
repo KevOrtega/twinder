@@ -7,6 +7,7 @@ import { Matches } from './routes/Matches';
 import { Onboarding } from './routes/Onboarding';
 import { ProfileEdit } from './routes/ProfileEdit';
 import { RequireAuth } from './routes/RequireAuth';
+import { Verification } from './routes/Verification';
 
 export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
           { path: '/matches', element: <Matches /> },
           { path: '/elo', element: <Elo /> },
           { path: '/perfil', element: <ProfileEdit /> },
+          { path: '/verificacion', element: <Verification /> },
         ],
       },
     ],

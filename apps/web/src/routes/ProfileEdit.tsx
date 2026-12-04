@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ME_KEY, useMe } from '../api/me';
 import { logout, setEloVisibility, updateProfile } from '../api/profile';
@@ -42,6 +42,13 @@ export function ProfileEdit() {
   return (
     <div className="flex flex-col gap-8 py-4">
       <h1 className="text-2xl font-black">Tu perfil</h1>
+      {me.verified ? (
+        <p className="font-semibold text-brand-blue">✓ Verificado</p>
+      ) : (
+        <Link to="/verificacion" className="font-semibold text-brand-blue underline">
+          Verificarme con una selfie
+        </Link>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">Fotos</h2>
