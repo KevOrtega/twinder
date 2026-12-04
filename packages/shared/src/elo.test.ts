@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { eloDelta, isSelectivityPenalized, likeRate } from './elo';
+import { eloDelta, isSelectivityPenalized, likeRate, type SwipeDirection } from './elo';
 
 const swipes = (likes: number, total: number) =>
-  Array.from({ length: total }, (_, i) => (i < likes ? 'like' : 'pass') as const);
+  Array.from({ length: total }, (_, i): SwipeDirection => (i < likes ? 'like' : 'pass'));
 
 describe('eloDelta', () => {
   it('gives +16 / -16 between equals', () => {
