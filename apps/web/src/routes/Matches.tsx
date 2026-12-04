@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchMatches, unmatch } from '../api/game';
+import { SafetyMenu } from '../safety/SafetyMenu';
 
 const MATCHES_KEY = ['matches'];
 
@@ -32,7 +33,14 @@ export function Matches() {
                 <span className="h-14 w-14 rounded-full bg-neutral-300" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="font-bold">{m.name}</p>
+                <div className="flex items-start justify-between">
+                  <p className="font-bold">{m.name}</p>
+                  <SafetyMenu
+                    targetId={m.userId}
+                    name={m.name}
+                    onDone={() => void qc.invalidateQueries({ queryKey: MATCHES_KEY })}
+                  />
+                </div>
                 <p className="text-sm text-neutral-600">@{m.xUsername}</p>
                 <div className="mt-1 flex gap-4 text-sm">
                   <a

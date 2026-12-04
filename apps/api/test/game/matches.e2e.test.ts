@@ -36,7 +36,7 @@ describe('matches', () => {
     const mine = await kev.get('/api/matches');
     expect(mine.status).toBe(200);
     expect(mine.body).toHaveLength(1);
-    expect(mine.body[0]).toMatchObject({ xUsername: 'ana_x', name: 'Ana' });
+    expect(mine.body[0]).toMatchObject({ userId: anaUser.id, xUsername: 'ana_x', name: 'Ana' });
     const hers = await ana.get('/api/matches');
     expect(hers.body[0]).toMatchObject({ xUsername: 'kev' });
   });

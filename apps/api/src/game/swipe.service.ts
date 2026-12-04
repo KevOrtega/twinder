@@ -86,6 +86,7 @@ export class SwipeService {
       .limit(1);
     return {
       id: match.id,
+      userId: other.id,
       xUsername: other.xUsername,
       name: other.xName,
       photoUrl: photo ? await this.storage.signedUrl(photo.key) : null,
