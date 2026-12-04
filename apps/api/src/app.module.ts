@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AdminModule } from './admin/admin.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from './config/config.module';
@@ -26,6 +27,7 @@ const HOUR_MS = 60 * 60 * 1000;
     PhotosModule,
     GameModule,
     SafetyModule,
+    AdminModule,
   ],
   controllers: [HealthController],
 })
