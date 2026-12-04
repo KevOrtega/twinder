@@ -76,6 +76,16 @@ describe('PATCH /api/me', () => {
     expect(u.elo).toBe(1000);
   });
 
+  it('checks the age range against the stored values on partial updates', async () => {
+    const agent = await loggedInAgent(ta);
+    await agent.patch('/api/me').send({ ageMin: 25, ageMax: 30 }).expect(200);
+    const res = await agent.patch('/api/me').send({ ageMin: 50 });
+    expect(res.status).toBe(400);
+    expect(res.body.issues[0].path).toEqual(['ageMin']);
+    const [u] = await ta.t.db.select().from(users);
+    expect(u).toMatchObject({ ageMin: 25, ageMax: 30 });
+  });
+
   it('requires a session', async () => {
     const { default: request } = await import('supertest');
     expect((await request(ta.app.getHttpServer()).patch('/api/me').send({ bio: 'x' })).status).toBe(401);
