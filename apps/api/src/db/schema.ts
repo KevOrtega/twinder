@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  index,
   date,
   integer,
   numeric,
@@ -77,5 +78,80 @@ export const photos = pgTable(
   (t) => [unique('photos_user_position_unique').on(t.userId, t.position)],
 );
 
+export const swipeDirectionEnum = pgEnum('swipe_direction', ['like', 'pass']);
+
+export const swipes = pgTable(
+  'swipes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    swiperId: uuid('swiper_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    swipedId: uuid('swiped_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    direction: swipeDirectionEnum('direction').notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    unique('swipes_pair_unique').on(t.swiperId, t.swipedId),
+    index('swipes_swiped_direction_idx').on(t.swipedId, t.direction),
+  ],
+);
+
+/** A match between two users. The pair is always stored ordered: userAId < userBId. */
+export const matches = pgTable(
+  'matches',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userAId: uuid('user_a_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    userBId: uuid('user_b_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    ...timestamps,
+    unmatchedAt: timestamp('unmatched_at', { withTimezone: true }),
+  },
+  (t) => [unique('matches_pair_unique').on(t.userAId, t.userBId)],
+);
+
+export const eloReasonEnum = pgEnum('elo_reason', ['like_received', 'pass_received']);
+
+/** Elo changes. Never stores who caused them, only their elo at that moment. */
+export const eloEvents = pgTable(
+  'elo_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    delta: integer('delta').notNull(),
+    eloAfter: integer('elo_after').notNull(),
+    reason: eloReasonEnum('reason').notNull(),
+    counterpartElo: integer('counterpart_elo').notNull(),
+    ...timestamps,
+  },
+  (t) => [index('elo_events_user_created_idx').on(t.userId, t.createdAt)],
+);
+
+export const roastEvents = pgTable(
+  'roast_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    roastId: text('roast_id').notNull(),
+    shownAt: timestamp('shown_at', { withTimezone: true }).notNull().defaultNow(),
+    shared: boolean('shared').notNull().default(false),
+  },
+  (t) => [index('roast_events_user_roast_idx').on(t.userId, t.roastId, t.shownAt)],
+);
+
 export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
 export type Photo = typeof photos.$inferSelect;
+export type Swipe = typeof swipes.$inferSelect;
+export type Match = typeof matches.$inferSelect;
+export type EloEvent = typeof eloEvents.$inferSelect;
