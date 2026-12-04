@@ -1,16 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { findCity, nearestCity, roundCoord, type MeResponse, type ProfileUpdate } from '@twinder/shared';
 import type { XProfile } from '../auth/x-oauth.client';
 import { ENV, Env } from '../config/env';
 import { DB, Database } from '../db/db';
 import { photos, User, users } from '../db/schema';
+import { STORAGE, StorageService } from '../photos/storage.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @Inject(DB) private readonly db: Database,
     @Inject(ENV) private readonly env: Env,
+    @Inject(STORAGE) private readonly storage: StorageService,
   ) {}
 
   /** Creates or refreshes the user from X. Never overwrites what the user edited in Twinder. */
@@ -45,11 +47,15 @@ export class UsersService {
   }
 
   async getMe(user: User): Promise<MeResponse> {
-    const [{ n }] = await this.db
-      .select({ n: count() })
+    const rows = await this.db
+      .select()
       .from(photos)
-      .where(and(eq(photos.userId, user.id), eq(photos.moderationStatus, 'approved')));
-    return toMeResponse(user, [], n);
+      .where(and(eq(photos.userId, user.id), eq(photos.moderationStatus, 'approved')))
+      .orderBy(asc(photos.position));
+    const mePhotos = await Promise.all(
+      rows.map(async (p) => ({ id: p.id, position: p.position, url: await this.storage.signedUrl(p.storageKey) })),
+    );
+    return toMeResponse(user, mePhotos, rows.length);
   }
 }
 
