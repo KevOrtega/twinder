@@ -4,6 +4,7 @@ App de citas estilo Tinder para gente de X, con tono satírico y un algoritmo tr
 
 - Diseño: [`docs/superpowers/specs/2026-12-02-twinder-design.md`](docs/superpowers/specs/2026-12-02-twinder-design.md)
 - Planes de implementación: [`docs/superpowers/plans/`](docs/superpowers/plans/)
+- Deploy en Railway: [`docs/deploy.md`](docs/deploy.md)
 
 ## Stack
 
