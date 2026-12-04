@@ -1,7 +1,9 @@
 import { createBrowserRouter } from 'react-router';
 import { Deck } from './game/Deck';
 import { AppLayout } from './layout/AppLayout';
+import { Elo } from './routes/Elo';
 import { Landing } from './routes/Landing';
+import { Matches } from './routes/Matches';
 import { Onboarding } from './routes/Onboarding';
 import { ProfileEdit } from './routes/ProfileEdit';
 import { RequireAuth } from './routes/RequireAuth';
@@ -16,6 +18,8 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/app', element: <Deck /> },
+          { path: '/matches', element: <Matches /> },
+          { path: '/elo', element: <Elo /> },
           { path: '/perfil', element: <ProfileEdit /> },
         ],
       },

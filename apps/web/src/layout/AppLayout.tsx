@@ -2,6 +2,8 @@ import { NavLink, Outlet } from 'react-router';
 
 const LINKS = [
   { to: '/app', label: 'Mazo' },
+  { to: '/matches', label: 'Matches' },
+  { to: '/elo', label: 'Elo' },
   { to: '/perfil', label: 'Perfil' },
 ];
 
