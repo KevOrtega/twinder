@@ -144,14 +144,31 @@ describe('photos', () => {
     expect(res.status).toBe(401);
   });
 
-  it('drops the verification when a photo is uploaded or deleted', async () => {
-    await upload(agent);
+  const markVerified = async (photoId: string) => {
+    await ta.t.db.update(photos).set({ verifiedAt: new Date() }).where(eq(photos.id, photoId));
     await ta.t.db.update(users).set({ verifiedAt: new Date() });
-    expect((await agent.get('/api/me')).body.verified).toBe(true);
-    const res = await upload(agent);
-    expect(res.body.verified).toBe(false);
+  };
 
-    await ta.t.db.update(users).set({ verifiedAt: new Date() });
+  it('keeps the profile check when a new, unverified photo is uploaded', async () => {
+    const first = (await upload(agent)).body.photos[0].id;
+    await markVerified(first);
+    const res = await upload(agent);
+    expect(res.body.verified).toBe(true);
+    expect(res.body.photos.map((p: { verified: boolean }) => p.verified)).toEqual([true, false]);
+  });
+
+  it('keeps the profile check when an unverified photo is deleted', async () => {
+    await upload(agent);
+    const res = await upload(agent);
+    await markVerified(res.body.photos[0].id);
+    const del = await agent.delete(`/api/me/photos/${res.body.photos[1].id}`);
+    expect(del.body.verified).toBe(true);
+  });
+
+  it('drops the profile check when the last verified photo is deleted', async () => {
+    await upload(agent);
+    const res = await upload(agent);
+    await markVerified(res.body.photos[1].id);
     const del = await agent.delete(`/api/me/photos/${res.body.photos[1].id}`);
     expect(del.status).toBe(200);
     expect(del.body.verified).toBe(false);

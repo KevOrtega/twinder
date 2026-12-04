@@ -12,7 +12,19 @@ vi.mock('../api/profile', () => ({
   reorderPhotos: vi.fn(),
 }));
 
-const onePhoto = aMe({ photos: [{ id: 'p1', url: 'https://img/p1.webp', position: 1 }], profileComplete: true });
+const onePhoto = aMe({ photos: [{ id: 'p1', url: 'https://img/p1.webp', position: 1, verified: false }], profileComplete: true });
+
+test('shows the tick only on verified photos', () => {
+  const me = aMe({
+    photos: [
+      { id: 'p1', url: 'https://img/p1.webp', position: 1, verified: true },
+      { id: 'p2', url: 'https://img/p2.webp', position: 2, verified: false },
+    ],
+  });
+  renderWithProviders(<PhotoManager me={me} />);
+  expect(screen.getByLabelText('Foto 1 verificada')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Foto 2 verificada')).not.toBeInTheDocument();
+});
 
 test('explains why the last photo cannot be deleted', async () => {
   vi.mocked(deletePhoto).mockRejectedValueOnce(new ApiError(409, { error: 'last_photo' }));

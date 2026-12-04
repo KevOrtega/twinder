@@ -34,7 +34,7 @@ describe('GET /api/deck', () => {
     const res = await agent.get('/api/deck');
     expect(res.body.cards).toHaveLength(1);
     const card = res.body.cards[0];
-    expect(card).toMatchObject({ id: ana.id, name: 'Ana', distanceKm: 1, verified: false, elo: null, photos: [`fake://photos/${ana.id}/1.webp`] });
+    expect(card).toMatchObject({ id: ana.id, name: 'Ana', distanceKm: 1, verified: false, elo: null, photos: [{ url: `fake://photos/${ana.id}/1.webp`, verified: false }] });
     expect(card.age).toBeGreaterThanOrEqual(25);
   });
 

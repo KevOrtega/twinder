@@ -16,7 +16,10 @@ function aCard(over: Partial<DeckCard> = {}): DeckCard {
     age: 25,
     bio: 'me gusta el mate',
     distanceKm: 3,
-    photos: ['https://img/1.webp', 'https://img/2.webp'],
+    photos: [
+      { url: 'https://img/1.webp', verified: true },
+      { url: 'https://img/2.webp', verified: false },
+    ],
     verified: false,
     elo: null,
     ...over,
@@ -116,4 +119,13 @@ test('blocks from the card and moves on', async () => {
   expect(block).toHaveBeenCalledWith('c1');
   expect(await screen.findByText('Bea, 25')).toBeInTheDocument();
   expect(swipe).not.toHaveBeenCalled();
+});
+
+test('marks the verified photo while it is on screen', async () => {
+  vi.mocked(fetchDeck).mockResolvedValue(deck([aCard({ verified: true })]));
+  const user = userEvent.setup();
+  renderWithProviders(<Deck />);
+  expect(await screen.findByLabelText('Foto verificada')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Foto siguiente' }));
+  expect(screen.queryByLabelText('Foto verificada')).not.toBeInTheDocument();
 });

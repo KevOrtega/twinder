@@ -34,12 +34,12 @@ export class DeckService {
   private async toCards(ranked: Candidate[], now: Date): Promise<DeckCard[]> {
     if (ranked.length === 0) return [];
     const rows = await this.db
-      .select({ userId: photos.userId, key: photos.storageKey })
+      .select({ userId: photos.userId, key: photos.storageKey, verifiedAt: photos.verifiedAt })
       .from(photos)
       .where(and(inArray(photos.userId, ranked.map((c) => c.user.id)), eq(photos.moderationStatus, 'approved')))
       .orderBy(asc(photos.position));
-    const keys = new Map<string, string[]>();
-    for (const r of rows) keys.set(r.userId, [...(keys.get(r.userId) ?? []), r.key]);
+    const byUser = new Map<string, typeof rows>();
+    for (const r of rows) byUser.set(r.userId, [...(byUser.get(r.userId) ?? []), r]);
     return Promise.all(
       ranked.map(async ({ user, distanceKm }) => ({
         id: user.id,
@@ -47,7 +47,12 @@ export class DeckService {
         age: ageOn(user.birthdate!, now),
         bio: user.bio,
         distanceKm: Math.max(1, Math.round(distanceKm)),
-        photos: await Promise.all((keys.get(user.id) ?? []).map((k) => this.storage.signedUrl(k))),
+        photos: await Promise.all(
+          (byUser.get(user.id) ?? []).map(async (p) => ({
+            url: await this.storage.signedUrl(p.key),
+            verified: p.verifiedAt !== null,
+          })),
+        ),
         verified: user.verifiedAt !== null,
         elo: user.eloPublic ? user.elo : null,
       })),

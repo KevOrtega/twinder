@@ -1,12 +1,19 @@
 import type { RoastDto } from './roasts';
 
+export interface DeckPhoto {
+  url: string;
+  /** A selfie matched this photo. */
+  verified: boolean;
+}
+
 export interface DeckCard {
   id: string;
   name: string;
   age: number;
   bio: string | null;
   distanceKm: number;
-  photos: string[];
+  photos: DeckPhoto[];
+  /** At least one photo is verified. */
   verified: boolean;
   /** Only present when the user made their elo public. */
   elo: number | null;

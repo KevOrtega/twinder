@@ -35,6 +35,8 @@ export interface VerificationResult {
   verified: boolean;
   result: 'match' | 'no_match' | 'no_face';
   attemptsLeft: number;
+  /** Photos that got their tick in this attempt. */
+  verifiedPhotoIds: string[];
 }
 
 /** Sends the selfie with explicit consent. The API never stores it. */

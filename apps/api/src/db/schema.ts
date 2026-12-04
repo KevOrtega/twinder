@@ -74,6 +74,8 @@ export const photos = pgTable(
     storageKey: text('storage_key').notNull(),
     position: integer('position').notNull(),
     moderationStatus: moderationStatusEnum('moderation_status').notNull().default('pending'),
+    /** Set when a selfie matched this photo. The profile is verified while at least one approved photo has it. */
+    verifiedAt: timestamp('verified_at', { withTimezone: true }),
     ...timestamps,
   },
   (t) => [unique('photos_user_position_unique').on(t.userId, t.position)],

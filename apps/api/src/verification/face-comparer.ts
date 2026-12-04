@@ -26,7 +26,7 @@ export class RekognitionFaceComparer implements FaceComparer {
       )) as CompareFacesCommandOutput;
       return (out.FaceMatches ?? []).length > 0 ? 'match' : 'no_match';
     } catch (err) {
-      // Rekognition answers InvalidParameterException when the source image has no face.
+      // Rekognition answers InvalidParameterException when the selfie or the photo has no face.
       if ((err as { name?: string }).name === 'InvalidParameterException') return 'no_face';
       throw err;
     }

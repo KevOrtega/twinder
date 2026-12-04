@@ -60,6 +60,8 @@ export interface MePhoto {
   id: string;
   url: string;
   position: number;
+  /** A selfie matched this photo. */
+  verified: boolean;
 }
 
 export interface MeResponse {
