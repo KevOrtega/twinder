@@ -83,13 +83,19 @@ export function toMeResponse(user: User, mePhotos: MeResponse['photos'], approve
     verified: user.verifiedAt !== null,
     role: user.role,
     photos: mePhotos,
-    profileComplete:
-      user.birthdate !== null &&
-      user.gender !== null &&
-      user.interestedIn.length > 0 &&
-      user.city !== null &&
-      approvedPhotos > 0,
+    profileComplete: isProfileComplete(user, approvedPhotos),
   };
+}
+
+export function isProfileComplete(user: User, approvedPhotos: number): boolean {
+  return (
+    user.birthdate !== null &&
+    user.gender !== null &&
+    user.interestedIn.length > 0 &&
+    user.lat !== null &&
+    user.lng !== null &&
+    approvedPhotos > 0
+  );
 }
 
 /** Stores only rounded coordinates (~1 km) plus a city name. */
