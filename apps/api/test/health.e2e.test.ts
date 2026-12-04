@@ -1,25 +1,20 @@
-import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AppModule } from '../src/app.module';
-import { configureApp } from '../src/configure-app';
+import { createTestApp, TestApp } from './support/test-app';
 
 describe('GET /api/health', () => {
-  let app: INestApplication;
+  let ta: TestApp;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = configureApp(moduleRef.createNestApplication());
-    await app.init();
+    ta = await createTestApp();
   });
 
   afterAll(async () => {
-    await app.close();
+    await ta.close();
   });
 
   it('responds 200 with status ok', async () => {
-    const res = await request(app.getHttpServer()).get('/api/health');
+    const res = await request(ta.app.getHttpServer()).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
   });
