@@ -1,6 +1,6 @@
 # Deploy en Railway
 
-Twinder corre en [Railway](https://railway.com) con dos servicios (`api` y `web`), un Postgres con pgvector y un bucket S3. La configuración de build y healthcheck de cada servicio está en el repo (`apps/api/railway.json` y `apps/web/railway.json`); lo que sigue es lo que se configura a mano una sola vez.
+Twinder corre en [Railway](https://railway.com) con dos servicios (`api` y `web`), un Postgres con pgvector y un bucket S3. `apps/api/railway.json` y `apps/web/railway.json` documentan la configuración de build y healthcheck de cada servicio; lo que sigue es lo que se configura a mano una sola vez.
 
 ```
 navegador ──► web (Caddy, dominio público)
@@ -18,12 +18,10 @@ La web y la API comparten origen: la cookie de sesión es del dominio de `web` y
 
 ## 2. Postgres con pgvector
 
-La primera migración corre `CREATE EXTENSION IF NOT EXISTS vector`. Hay dos opciones:
+La primera migración corre `CREATE EXTENSION IF NOT EXISTS vector`.
 
-- **Recomendada:** desplegá el template **pgvector** de Railway (busca "pgvector" en New → Template). Ya trae la extensión instalada.
-- Si usás el Postgres común de Railway, entrá con `psql` (botón *Connect*) y corré `CREATE EXTENSION vector;` con el usuario `postgres` antes del primer deploy de la API. Si dice que la extensión no existe, esa imagen no la trae: usá el template.
-
-Renombrá el servicio a `postgres` para que las referencias de abajo coincidan.
+1. New → Database → **PostgreSQL** (el oficial de Railway). Dejale el nombre `Postgres`, que es el que usan las referencias de abajo.
+2. La imagen oficial ya trae pgvector, pero hay que activarlo: en el servicio de Postgres → *Database* → *Extensions*, instalá `vector` (o corré `CREATE EXTENSION vector;` desde *Connect*). Hacelo antes del primer deploy de la API.
 
 ## 3. Bucket para las fotos
 
@@ -34,15 +32,18 @@ Las fotos se sirven con URLs firmadas que vencen, así que el bucket queda priva
 
 ## 4. Servicios `api` y `web`
 
-Creá dos servicios desde el repo (New → GitHub Repo, dos veces) y llamalos `api` y `web`. En cada uno, en Settings:
+Creá dos servicios desde el repo (New → GitHub Repo, dos veces), con la rama `main`, y llamalos `api` y `web`. En cada uno, en Settings:
 
 | | `api` | `web` |
 |---|---|---|
 | Root Directory | *(vacío, la raíz del repo)* | *(vacío, la raíz del repo)* |
-| Config as code (Railway config file) | `apps/api/railway.json` | `apps/web/railway.json` |
-| Watch paths (opcional) | `apps/api/**`, `packages/**`, `pnpm-lock.yaml` | `apps/web/**`, `packages/**`, `pnpm-lock.yaml` |
+| Dockerfile Path | `apps/api/Dockerfile` | `apps/web/Dockerfile` |
+| Healthcheck Path | `/api/health` (timeout 120 s) | `/` |
+| Restart Policy | On Failure, 5 reintentos | On Failure, 5 reintentos |
+| Watch paths | `apps/api/**`, `packages/**`, `pnpm-lock.yaml` | `apps/web/**`, `packages/**`, `pnpm-lock.yaml` |
+| Private Networking | endpoint `api` | — |
 
-El root queda en la raíz porque los Dockerfiles necesitan el monorepo entero (el paquete `shared` y el lockfile). El `railway.json` define el Dockerfile, el healthcheck y la política de reinicio.
+El root queda en la raíz porque los Dockerfiles necesitan el monorepo entero (el paquete `shared` y el lockfile). Estos valores se cargan en Settings: los `railway.json` del repo tienen lo mismo, como referencia (los servicios nuevos de Railway no siempre aceptan apuntar a un archivo de configuración).
 
 La API corre las migraciones al arrancar (`node dist/migrate.js && node dist/main.js`). Si una migración falla, el contenedor no arranca y el deploy anterior sigue sirviendo.
 
@@ -65,6 +66,7 @@ La API corre las migraciones al arrancar (`node dist/migrate.js && node dist/mai
 | `S3_BUCKET` | `${{bucket.BUCKET}}` |
 | `S3_ACCESS_KEY_ID` | `${{bucket.ACCESS_KEY_ID}}` |
 | `S3_SECRET_ACCESS_KEY` | `${{bucket.SECRET_ACCESS_KEY}}` |
+| `S3_FORCE_PATH_STYLE` | `false` (los buckets de Railway usan URLs virtual-host) |
 | `AWS_REGION` | opcional (paso 8) |
 | `AWS_ACCESS_KEY_ID` | opcional (paso 8) |
 | `AWS_SECRET_ACCESS_KEY` | opcional (paso 8) |
@@ -77,11 +79,11 @@ Los nombres exactos de las variables del bucket aparecen en su pestaña *Variabl
 |---|---|
 | `API_URL` | `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}` |
 
-Caddy escucha en el `PORT` que inyecta Railway; no hace falta fijarlo.
+| `PORT` | `8080` (el puerto al que apunta el dominio público) |
 
 ## 6. Dominio
 
-- En `web` → Settings → Networking → **Generate Domain** (o un dominio propio). Ese es el dominio de la app.
+- En `web` → Settings → Networking → **Generate Domain** con puerto `8080` (o un dominio propio). Ese es el dominio de la app.
 - `api` **no** lleva dominio público: la web le habla por la red privada.
 - Copiá el dominio de `web` a `WEB_ORIGIN` de la API.
 

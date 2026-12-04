@@ -33,6 +33,18 @@ describe('loadEnv', () => {
     expect(loadEnv(valid).ADMIN_X_USER_IDS).toEqual([]);
   });
 
+  it('uses path-style S3 URLs by default (local S3 mock)', () => {
+    expect(loadEnv(valid).S3_FORCE_PATH_STYLE).toBe(true);
+  });
+
+  it('switches to virtual-hosted S3 URLs with S3_FORCE_PATH_STYLE=false (Railway buckets)', () => {
+    expect(loadEnv({ ...valid, S3_FORCE_PATH_STYLE: 'false' }).S3_FORCE_PATH_STYLE).toBe(false);
+  });
+
+  it('rejects an S3_FORCE_PATH_STYLE that is not true or false', () => {
+    expect(() => loadEnv({ ...valid, S3_FORCE_PATH_STYLE: 'nope' })).toThrow(/S3_FORCE_PATH_STYLE/);
+  });
+
   it('rejects a SESSION_SECRET shorter than 32 chars', () => {
     expect(() => loadEnv({ ...valid, SESSION_SECRET: 'short' })).toThrow(/SESSION_SECRET/);
   });
