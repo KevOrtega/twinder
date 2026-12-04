@@ -4,6 +4,7 @@ import {
   index,
   date,
   integer,
+  primaryKey,
   numeric,
   pgEnum,
   pgTable,
@@ -149,9 +150,63 @@ export const roastEvents = pgTable(
   (t) => [index('roast_events_user_roast_idx').on(t.userId, t.roastId, t.shownAt)],
 );
 
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    ...timestamps,
+  },
+  (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] })],
+);
+
+export const reportStatusEnum = pgEnum('report_status', ['open', 'dismissed', 'actioned']);
+
+export const reports = pgTable(
+  'reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    reportedId: uuid('reported_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    comment: text('comment'),
+    status: reportStatusEnum('status').notNull().default('open'),
+    resolvedBy: uuid('resolved_by').references(() => users.id, { onDelete: 'set null' }),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index('reports_status_created_idx').on(t.status, t.createdAt)],
+);
+
+export const verificationResultEnum = pgEnum('verification_result', ['match', 'no_match', 'no_face']);
+
+/** One row per selfie verification attempt. Never stores the image. */
+export const verificationAttempts = pgTable(
+  'verification_attempts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    result: verificationResultEnum('result').notNull(),
+    ...timestamps,
+  },
+  (t) => [index('verification_attempts_user_created_idx').on(t.userId, t.createdAt)],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Photo = typeof photos.$inferSelect;
 export type Swipe = typeof swipes.$inferSelect;
 export type Match = typeof matches.$inferSelect;
 export type EloEvent = typeof eloEvents.$inferSelect;
+export type Block = typeof blocks.$inferSelect;
+export type Report = typeof reports.$inferSelect;
