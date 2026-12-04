@@ -5,3 +5,4 @@ export * from './game';
 export * from './roasts';
 export * from './safety';
 export * from './admin';
+export * from './share';

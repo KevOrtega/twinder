@@ -1,12 +1,14 @@
-export type RoastId =
-  | 'like_rate_high'
-  | 'bio_empty'
-  | 'single_photo'
-  | 'not_verified'
-  | 'pass_streak'
-  | 'elo_public'
-  | 'match_streak'
-  | 'deck_empty';
+export const ROAST_IDS = [
+  'like_rate_high',
+  'bio_empty',
+  'single_photo',
+  'not_verified',
+  'pass_streak',
+  'elo_public',
+  'match_streak',
+  'deck_empty',
+] as const;
+export type RoastId = (typeof ROAST_IDS)[number];
 
 export interface RoastDef {
   id: RoastId;

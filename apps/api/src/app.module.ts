@@ -9,6 +9,7 @@ import { HealthController } from './health/health.controller';
 import { PhotosModule } from './photos/photos.module';
 import { StorageModule } from './photos/storage.module';
 import { SafetyModule } from './safety/safety.module';
+import { ShareModule } from './share/share.module';
 import { UsersModule } from './users/users.module';
 import { VerificationModule } from './verification/verification.module';
 
@@ -30,6 +31,7 @@ const HOUR_MS = 60 * 60 * 1000;
     SafetyModule,
     AdminModule,
     VerificationModule,
+    ShareModule,
   ],
   controllers: [HealthController],
 })

@@ -202,6 +202,19 @@ export const verificationAttempts = pgTable(
   (t) => [index('verification_attempts_user_created_idx').on(t.userId, t.createdAt)],
 );
 
+/** Immutable snapshot of something a user shared on X. Its public page never shows who shared it. */
+export const shares = pgTable('shares', {
+  id: text('id').primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  kind: text('kind').notNull(),
+  roastId: text('roast_id'),
+  text: text('text').notNull(),
+  elo: integer('elo'),
+  ...timestamps,
+});
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Photo = typeof photos.$inferSelect;
@@ -210,3 +223,4 @@ export type Match = typeof matches.$inferSelect;
 export type EloEvent = typeof eloEvents.$inferSelect;
 export type Block = typeof blocks.$inferSelect;
 export type Report = typeof reports.$inferSelect;
+export type Share = typeof shares.$inferSelect;
