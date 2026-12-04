@@ -8,6 +8,7 @@ import { DB } from '../../src/db/db';
 import { MODERATION, ModerationService } from '../../src/photos/moderation.service';
 import { STORAGE } from '../../src/photos/storage.service';
 import { FETCH } from '../../src/auth/x-oauth.client';
+import { FACE_COMPARER, FaceComparer, FaceResult } from '../../src/verification/face-comparer';
 import { FakeStorage } from './fake-storage';
 import { testEnv } from './env';
 import { FakeXClient } from './fake-x';
@@ -21,16 +22,33 @@ export interface TestApp {
   moderation: { result: 'approved' | 'rejected' };
   /** Responses for outgoing fetches (X profile image downloads), by URL. */
   remote: Map<string, Buffer>;
+  /** Scriptable face comparison: set `result`, read `calls`. */
+  faces: { result: FaceResult; calls: number };
   close(): Promise<void>;
 }
 
-export async function createTestApp(envOverrides: Record<string, string> = {}): Promise<TestApp> {
+export interface TestAppOptions {
+  /** Pass false to run without a face comparison provider. */
+  faceComparer?: boolean;
+}
+
+export async function createTestApp(
+  envOverrides: Record<string, string> = {},
+  options: TestAppOptions = {},
+): Promise<TestApp> {
   const t = await createTestDb();
   const x = new FakeXClient();
   const storage = new FakeStorage();
   const moderation = { result: 'approved' as 'approved' | 'rejected' };
   const moderationService: ModerationService = { review: async () => moderation.result };
   const remote = new Map<string, Buffer>();
+  const faces = { result: 'match' as FaceResult, calls: 0 };
+  const fakeComparer: FaceComparer = {
+    compare: async () => {
+      faces.calls += 1;
+      return faces.result;
+    },
+  };
   const fakeFetch = (async (url: string | URL) => {
     const body = remote.get(String(url));
     return body ? new Response(new Uint8Array(body)) : new Response('not found', { status: 404 });
@@ -48,6 +66,8 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
     .useValue(moderationService)
     .overrideProvider(FETCH)
     .useValue(fakeFetch)
+    .overrideProvider(FACE_COMPARER)
+    .useValue(options.faceComparer === false ? null : fakeComparer)
     .compile();
   const app = configureApp(moduleRef.createNestApplication());
   await app.init();
@@ -58,6 +78,7 @@ export async function createTestApp(envOverrides: Record<string, string> = {}): 
     storage,
     moderation,
     remote,
+    faces,
     close: async () => {
       await app.close();
       await t.close();

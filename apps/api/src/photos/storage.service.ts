@@ -6,6 +6,7 @@ export const STORAGE = Symbol('STORAGE');
 
 export interface StorageService {
   put(key: string, body: Buffer, contentType: string): Promise<void>;
+  get(key: string): Promise<Buffer>;
   delete(key: string): Promise<void>;
   signedUrl(key: string, ttlSeconds?: number): Promise<string>;
 }
@@ -27,6 +28,11 @@ export class S3StorageService implements StorageService {
     await this.client.send(
       new PutObjectCommand({ Bucket: this.env.S3_BUCKET, Key: key, Body: body, ContentType: contentType }),
     );
+  }
+
+  async get(key: string): Promise<Buffer> {
+    const out = await this.client.send(new GetObjectCommand({ Bucket: this.env.S3_BUCKET, Key: key }));
+    return Buffer.from(await out.Body!.transformToByteArray());
   }
 
   async delete(key: string) {

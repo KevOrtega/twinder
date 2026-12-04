@@ -10,6 +10,7 @@ import { PhotosModule } from './photos/photos.module';
 import { StorageModule } from './photos/storage.module';
 import { SafetyModule } from './safety/safety.module';
 import { UsersModule } from './users/users.module';
+import { VerificationModule } from './verification/verification.module';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -28,6 +29,7 @@ const HOUR_MS = 60 * 60 * 1000;
     GameModule,
     SafetyModule,
     AdminModule,
+    VerificationModule,
   ],
   controllers: [HealthController],
 })

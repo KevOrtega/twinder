@@ -7,6 +7,12 @@ export class FakeStorage implements StorageService {
     this.objects.set(key, { body, contentType });
   }
 
+  async get(key: string) {
+    const o = this.objects.get(key);
+    if (!o) throw new Error(`no object ${key}`);
+    return o.body;
+  }
+
   async delete(key: string) {
     this.objects.delete(key);
   }
