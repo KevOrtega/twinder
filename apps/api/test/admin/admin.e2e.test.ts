@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { Agent } from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { photos, reports, User } from '../../src/db/schema';
+import { photos, reports, User, users } from '../../src/db/schema';
 import { loggedInAgent } from '../support/login';
 import { completeProfile, seedUser } from '../support/seed';
 import { createTestApp, TestApp } from '../support/test-app';
@@ -64,6 +64,14 @@ describe('admin moderation', () => {
     expect(after.moderationStatus).toBe('rejected');
     const [report] = await ta.t.db.select().from(reports);
     expect(report).toMatchObject({ status: 'actioned', resolvedBy: expect.any(String) });
+  });
+
+  it('drops the verification of someone whose photo gets hidden', async () => {
+    await ta.t.db.update(users).set({ verifiedAt: new Date() }).where(eq(users.id, anaUser.id));
+    const [photo] = await ta.t.db.select().from(photos).where(eq(photos.userId, anaUser.id));
+    await admin.post(`/api/admin/reports/${reportId}/resolve`).send({ action: 'hide_photo', photoId: photo.id });
+    const [after] = await ta.t.db.select().from(users).where(eq(users.id, anaUser.id));
+    expect(after.verifiedAt).toBeNull();
   });
 
   it('suspends a user and kills their existing session', async () => {

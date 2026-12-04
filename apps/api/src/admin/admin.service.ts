@@ -80,6 +80,8 @@ export class AdminService {
           .where(and(eq(photos.id, action.photoId), eq(photos.userId, report.reportedId)))
           .returning({ id: photos.id });
         if (hidden.length === 0) throw new NotFoundException({ error: 'not_found' });
+        // Changing photos invalidates the selfie verification (spec §6.5).
+        await tx.update(users).set({ verifiedAt: null }).where(eq(users.id, report.reportedId));
       }
       if (action.action === 'suspend') await this.suspendIn(tx, report.reportedId);
       await tx
