@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
 import { photos, users } from '../../src/db/schema';
 import { jpegWithExif, smallPng } from '../support/images';
 import { loggedInAgent } from '../support/login';
@@ -141,5 +142,20 @@ describe('photos', () => {
   it('requires a session', async () => {
     const res = await request(ta.app.getHttpServer()).post('/api/me/photos').attach('file', await smallPng(), 'a.png');
     expect(res.status).toBe(401);
+  });
+
+  it('drops the verification when a photo is uploaded or deleted', async () => {
+    await upload(agent);
+    await ta.t.db.update(users).set({ verifiedAt: new Date() });
+    expect((await agent.get('/api/me')).body.verified).toBe(true);
+    const res = await upload(agent);
+    expect(res.body.verified).toBe(false);
+
+    await ta.t.db.update(users).set({ verifiedAt: new Date() });
+    const del = await agent.delete(`/api/me/photos/${res.body.photos[1].id}`);
+    expect(del.status).toBe(200);
+    expect(del.body.verified).toBe(false);
+    const [u] = await ta.t.db.select().from(users).where(eq(users.xUserId, 'x-1'));
+    expect(u.verifiedAt).toBeNull();
   });
 });

@@ -13,7 +13,7 @@ import type { MeResponse } from '@twinder/shared';
 import { randomUUID } from 'node:crypto';
 import { FETCH } from '../auth/x-oauth.client';
 import { DB, Database } from '../db/db';
-import { photos, User } from '../db/schema';
+import { photos, User, users } from '../db/schema';
 import { UsersService } from '../users/users.service';
 import { detectImageType, processImage } from './image-processor';
 import { MODERATION, ModerationService } from './moderation.service';
@@ -47,7 +47,7 @@ export class PhotosService {
     const storageKey = `photos/${user.id}/${id}.webp`;
     await this.storage.put(storageKey, image, 'image/webp');
     await this.db.insert(photos).values({ id, userId: user.id, storageKey, position, moderationStatus: 'approved' });
-    return this.users.getMe(user);
+    return this.users.getMe(await this.dropVerification(user));
   }
 
   async importFromX(user: User): Promise<MeResponse> {
@@ -72,7 +72,7 @@ export class PhotosService {
       }
     });
     await this.storage.delete(target.storageKey);
-    return this.users.getMe(user);
+    return this.users.getMe(await this.dropVerification(user));
   }
 
   async reorder(user: User, ids: string[]): Promise<MeResponse> {
@@ -86,6 +86,13 @@ export class PhotosService {
       for (const [i, id] of ids.entries()) await tx.update(photos).set({ position: i + 1 }).where(eq(photos.id, id));
     });
     return this.users.getMe(user);
+  }
+
+  /** Changing photos invalidates the selfie verification (spec §6.5). */
+  private async dropVerification(user: User): Promise<User> {
+    if (user.verifiedAt === null) return user;
+    const [updated] = await this.db.update(users).set({ verifiedAt: null }).where(eq(users.id, user.id)).returning();
+    return updated;
   }
 
   private listFor(userId: string) {
