@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, getTableColumns, gte, inArray, lte, ne, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, gte, inArray, lte, ne, sql, type SQLWrapper } from 'drizzle-orm';
 import { ageOn, isSelectivityPenalized, SELECTIVITY, type SwipeDirection } from '@twinder/shared';
 import { DB, Database } from '../db/db';
-import { photos, swipes, User, users } from '../db/schema';
+import { blocks, photos, swipes, User, users } from '../db/schema';
 
 export interface Candidate {
   user: User;
@@ -35,6 +35,13 @@ export const eligibleUser = and(
   sql`${users.lat} is not null and ${users.lng} is not null`,
   sql`exists (select 1 from ${photos} where ${photos.userId} = ${users.id} and ${photos.moderationStatus} = 'approved')`,
 );
+
+/** Neither side blocked the other. */
+export function notBlocked(meId: string, otherId: SQLWrapper) {
+  return sql`not exists (select 1 from ${blocks} where
+    (${blocks.blockerId} = ${meId} and ${blocks.blockedId} = ${otherId}) or
+    (${blocks.blockerId} = ${otherId} and ${blocks.blockedId} = ${meId}))`;
+}
 
 @Injectable()
 export class CandidatesRepo {
@@ -71,6 +78,7 @@ export class CandidatesRepo {
           gte(users.ageMax, myAge),
           sql`${distance} <= least(${me.maxDistanceKm}, ${users.maxDistanceKm})`,
           opts.onlyId ? eq(users.id, opts.onlyId) : undefined,
+          notBlocked(me.id, users.id),
           opts.includeSwiped
             ? undefined
             : sql`not exists (select 1 from ${swipes} where ${swipes.swiperId} = ${me.id} and ${swipes.swipedId} = ${users.id})`,

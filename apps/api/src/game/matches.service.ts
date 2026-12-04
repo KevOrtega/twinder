@@ -3,6 +3,7 @@ import { and, desc, eq, isNull, or, sql } from 'drizzle-orm';
 import type { MatchDto } from '@twinder/shared';
 import { DB, Database } from '../db/db';
 import { matches, User, users } from '../db/schema';
+import { notBlocked } from './candidates.repo';
 import { SwipeService } from './swipe.service';
 
 const involves = (userId: string) => or(eq(matches.userAId, userId), eq(matches.userBId, userId));
@@ -23,7 +24,7 @@ export class MatchesService {
         users,
         sql`${users.id} = case when ${matches.userAId} = ${me.id} then ${matches.userBId} else ${matches.userAId} end`,
       )
-      .where(and(involves(me.id), isNull(matches.unmatchedAt), eq(users.status, 'active')))
+      .where(and(involves(me.id), isNull(matches.unmatchedAt), eq(users.status, 'active'), notBlocked(me.id, users.id)))
       .orderBy(desc(matches.createdAt));
     return Promise.all(rows.map((r) => this.swipes.toMatchDto(r.match, r.other)));
   }
